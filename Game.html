@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar Kosakata Bahasa Inggris</title>
+<style>
+  * { box-sizing: border-box; font-family:Tahoma, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    height: 100vh; display: flex; justify-content: center; align-items: center;
+    background: linear-gradient(135deg, #a8dadc, #caff);
+    color:#fff; text-align: center;
+    overflow: hidden;
+  }
+  #background-text {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 100px; opacity: 1.2;
+  .teks-outline {
+     color: white; /*putih*/
+     text-shadow:
+    -2px -2px 0 black,
+     2px -2px 0 black,
+    -2px  2px 0 black,
+     2px  2px 0 black;
+}
+    pointer-events: none;
+  }
+  .container {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 20px 30px; border-radius: 20px;
+    width: 100%; max-width: 400px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    z-index: 1; position: relative;
+  }
+  input, button {
+    width: 90%; padding: 10px; margin: 10px 0;
+    border: none; border-radius: 10px; font-size: 1em;
+  }
+  input { outline: none; }
+  button { background: #4dabf7; color: #fff; cursor: pointer; font-weight: bold; transition: 0.3s; }
+  button:hover { background: #4dabf7; }
+  .hidden { display: none; }
+  .option {
+    background: #3498db; padding: 10px; border-radius: 10px;
+    margin: 8px 0; cursor: pointer; transition: 0.3s;
+  }
+  .option:hover { background: #2980b9; }
+  .correct { background: #4fff30 !important; }
+  .wrong { background: #ff0000 !important; }
+  .score { font-weight: bold; margin-top: 10px; }
+  #feedback {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 100px; pointer-events: none;
+    opacity: 0; transition: opacity 0.3s; z-index: 1000;
+    color: white;
+  }
+  #feedback.show { opacity: 1; }
+  #mode-display { margin-top: 10px; font-size: 1em; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="background-text"></div>
+
+<div class="container">
+  <!-- Login Page -->
+  <div id="login-page">
+    <h1>Belajar Kosakata Bahasa Inggris</h1>
+    <input type="text" id="username" placeholder="input Username" />
+    <button onclick="login()">Start</button>
+  </div>
+
+  <!-- Difficulty Selection Page -->
+  <div id="difficulty-page" class="hidden">
+    <h2>Pilih Tingkat Kesulitan</h2>
+    <button onclick="selectDifficulty('Easy😄')">Easy</button>
+    <button onclick="selectDifficulty('Normal😔')">Normal</button>
+    <button onclick="selectDifficulty('Hard💀')">Hard</button>
+  </div>
+
+  <!-- Game Page -->
+  <div id="game-page" class="hidden">
+    <h2>Halo, <span id="player-name"></span>!</h2>
+    <div id="mode-display">Mode: </div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <div class="score">Skor: <span id="score">0</span>/60</div>
+  </div>
+
+  <!-- End Page -->
+  <div id="end-page" class="hidden">
+    <h2>🎉Selesai!</h2>
+    <p id="final-score"></p>
+    <button onclick="restart()">Main Lagi</button>
+  </div>
+</div>
+
+<!-- Feedback Emoji -->
+<div id="feedback"></div>
+
+<!-- Audio -->
+<audio id="correct-sound" src="https://freesound.org/data/previews/341/341695_3248244-lq.mp3"></audio>
+<audio id="wrong-sound" src="https://freesound.org/data/previews/331/331912_3248244-lq.mp3"></audio>
+
+<script>
+const wordsTes1 = [
+  {en:"Cat", id:"Kucing"},{en:"Dog", id:"Anjing"},{en:"Sun", id:"Matahari"},
+  {en:"Moon", id:"Bulan"},{en:"Water", id:"Air"},{en:"Food", id:"Makanan"},
+  {en:"Apple", id:"Apel"},{en:"Book", id:"Buku"},{en:"Chair", id:"Kursi"},
+  {en:"Table", id:"Meja"},{en:"Red", id:"Merah"},{en:"Blue", id:"Biru"},
+  {en:"Green", id:"Hijau"},{en:"Yellow", id:"Kuning"},{en:"Bird", id:"Burung"},
+  {en:"Fish", id:"Ikan"},{en:"Milk", id:"Susu"},{en:"Egg", id:"Telur"},
+  {en:"Tree", id:"Pohon"},{en:"Flower", id:"Bunga"},{en:"Car", id:"Mobil"},
+  {en:"Bike", id:"Sepeda"},{en:"House", id:"Rumah"},{en:"Door", id:"Pintu"},
+  {en:"Window", id:"Jendela"},{en:"Bed", id:"Tempat Tidur"},{en:"Pen", id:"Pulpen"},
+  {en:"Pencil", id:"Pensil"},{en:"Paper", id:"Kertas"},{en:"Bag", id:"Tas"},
+  {en:"Shoes", id:"Sepatu"},{en:"Hat", id:"Topi"},{en:"Rain", id:"Hujan"},
+  {en:"Snow", id:"Salju"},{en:"Hot", id:"Panas"},{en:"Cold", id:"Dingin"},
+  {en:"Happy", id:"Bahagia"},{en:"Sad", id:"Sedih"},{en:"Big", id:"Besar"},
+  {en:"Small", id:"Kecil"},{en:"Fast", id:"Cepat"},{en:"Slow", id:"Lambat"},
+  {en:"Up", id:"Atas"},{en:"Down", id:"Bawah"},{en:"Left", id:"Kiri"},
+  {en:"Right", id:"Kanan"},{en:"Open", id:"Buka"},{en:"Close", id:"Tutup"},
+  {en:"Hotdog", id:"Hotdog"},{en:"Juice", id:"Jus"},{en:"Soup", id:"Sup"},
+  {en:"Cake", id:"Kue"},{en:"Rice", id:"Nasi"},{en:"Salt", id:"Garam"},
+  {en:"Sugar", id:"Gula"},{en:"Milkshake", id:"Milkshake"},{en:"Bread", id:"Roti"}
+];
+
+const wordsNormal1 = [
+  {en:"Adventure", id:"Petualangan"},{en:"Ancient", id:"Kuno"},{en:"Brilliant", id:"Cemerlang"},
+  {en:"Calm", id:"Tenang"},{en:"Clever", id:"Pintar"},{en:"Curious", id:"Penasaran"},
+  {en:"Delicious", id:"Lezat"},{en:"Elegant", id:"Anggun"},{en:"Enormous", id:"Sangat Besar"},
+  {en:"Fascinating", id:"Menarik"},{en:"Friendly", id:"Ramah"},{en:"Generous", id:"Dermawan"},
+  {en:"Honest", id:"Jujur"},{en:"Impossible", id:"Mustahil"},{en:"Incredible", id:"Luar Biasa"},
+  {en:"Journey", id:"Perjalanan"},{en:"Knowledge", id:"Pengetahuan"},{en:"Lucky", id:"Beruntung"},
+  {en:"Magical", id:"Ajaib"},{en:"Mysterious", id:"Misterius"},{en:"Natural", id:"Alami"},
+  {en:"Patient", id:"Sabar"},{en:"Powerful", id:"Kuat"},{en:"Quick", id:"Cepat"},
+  {en:"Relax", id:"Santai"},{en:"Secret", id:"Rahasia"},{en:"Special", id:"Spesial"},
+  {en:"Strange", id:"Aneh"},{en:"Surprise", id:"Kejutan"},{en:"Unique", id:"Unik"},
+  {en:"Wonderful", id:"Luar Biasa"},{en:"Young", id:"Muda"},{en:"Brave", id:"Berani"},
+  {en:"Bright", id:"Terang / Cemerlang"},{en:"Comfort", id:"Nyaman"},{en:"Dangerous", id:"Berbahaya"},
+  {en:"Delightful", id:"Menyenangkan"},{en:"Exciting", id:"Menyenangkan / Seru"},{en:"Fantastic", id:"Fantastis"},
+  {en:"Fierce", id:"Galak / Kuat"},{en:"Glorious", id:"Mulia / Hebat"},{en:"Happy", id:"Bahagia"},
+  {en:"Healthy", id:"Sehat"},{en:"Important", id:"Penting"},{en:"Intelligent", id:"Cerdas"},
+  {en:"Joyful", id:"Gembira"},{en:"Kind", id:"Baik Hati"},{en:"Lovely", id:"Cantik / Menarik"},
+  {en:"Modern", id:"Modern / Kekinian"},{en:"Peaceful", id:"Damai"},{en:"Pleasant", id:"Menyenangkan"},
+  {en:"Power", id:"Kekuatan"},{en:"Reliable", id:"Dapat Diandalkan"},{en:"Smart", id:"Pintar"},
+  {en:"Strong", id:"Kuat"},{en:"Talented", id:"Bertalenta"},{en:"Vast", id:"Luas"},
+  {en:"Warm", id:"Hangat"},{en:"Wise", id:"Bijaksana"},{en:"Wonderful", id:"Luar Biasa"}
+];
+const wordsHard = [
+  {en:"Adventure", id:"Petualangan"},
+  {en:"Courage", id:"Keberanian"},
+  {en:"Wisdom", id:"Kebijaksanaan"},
+  {en:"Knowledge", id:"Pengetahuan"},
+  {en:"Effort", id:"Usaha"},
+  {en:"Challenge", id:"Tantangan"},
+  {en:"Discover", id:"Menemukan"},
+  {en:"Protect", id:"Melindungi"},
+  {en:"Improve", id:"Meningkatkan"},
+  {en:"Imagine", id:"Membayangkan"},
+  {en:"Decision", id:"Keputusan"},
+  {en:"Journey", id:"Perjalanan"},
+  {en:"Believe", id:"Percaya"},
+  {en:"Freedom", id:"Kebebasan"},
+  {en:"Respect", id:"Menghormati"},
+  {en:"Environment", id:"Lingkungan"},
+  {en:"Culture", id:"Budaya"},
+  {en:"Communication", id:"Komunikasi"},
+  {en:"Confidence", id:"Kepercayaan diri"},
+  {en:"Honest", id:"Jujur"},
+  {en:"Health", id:"Kesehatan"},
+  {en:"Success", id:"Kesuksesan"},
+  {en:"Failure", id:"Kegagalan"},
+  {en:"Progress", id:"Kemajuan"},
+  {en:"Danger", id:"Bahaya"},
+  {en:"Journey", id:"Perjalanan"},
+  {en:"Community", id:"Komunitas"},
+  {en:"Creativity", id:"Kreativitas"},
+  {en:"Memory", id:"Ingatan"},
+  {en:"Energy", id:"Energi"},
+  {en:"Efficient", id:"Efisien"},
+  {en:"Popular", id:"Populer"},
+  {en:"Traditional", id:"Tradisional"},
+  {en:"Delicious", id:"Lezat"},
+  {en:"Expensive", id:"Mahal"},
+  {en:"Beautiful", id:"Indah"},
+  {en:"Comfortable", id:"Nyaman"},
+  {en:"Difficult", id:"Sulit"},
+  {en:"Dangerous", id:"Berbahaya"},
+  {en:"Important", id:"Penting"},
+  {en:"Careful", id:"Berhati-hati"},
+  {en:"Crowded", id:"Penuh sesak"},
+  {en:"Friendly", id:"Ramah"},
+  {en:"Polite", id:"Sopan"},
+  {en:"Brave", id:"Berani"},
+  {en:"Lazy", id:"Malas"},
+  {en:"Serious", id:"Serius"},
+  {en:"Funny", id:"Lucu"},
+  {en:"Quiet", id:"Tenang"},
+  {en:"Loud", id:"Berisik"},
+  {en:"Honest", id:"Jujur"},
+  {en:"Patient", id:"Sabar"},
+  {en:"Grateful", id:"Bersyukur"},
+  {en:"Jealous", id:"Cemburu"},
+  {en:"Surprised", id:"Terkejut"},
+  {en:"Nervous", id:"Gugup"},
+  {en:"Confused", id:"Bingung"},
+  {en:"Excited", id:"Bersemangat"},
+  {en:"Bored", id:"Bosan"},
+  {en:"Tired", id:"Lelah"},
+  {en:"Responsible", id:"Bertanggung jawab"},
+];
+
+let current = 0, score = 0, user = "", difficulty="", words=[];
+
+function login() {
+  const name = document.getElementById("username").value.trim();
+  if(name === "") return alert("Masukkan Username Mu Dulu!");
+  user = name;
+
+  document.getElementById("login-page").classList.add("hidden");
+  document.getElementById("background-text").classList.add("hidden");
+  document.getElementById("difficulty-page").classList.remove("hidden");
+}
+
+  
+  function selectDifficulty(difficulty) {
+    document.getElementById("mode-display").innerText = "Mode: " + difficulty;
+
+     if (difficulty === "Easy😄") {
+       words = [...wordsTes1];
+     } else if (difficulty === "Normal😔") {
+       words = [...wordsNormal1];
+     } else if (difficulty === "Hard💀") {
+       words = [...wordsHard];
+     }
+
+     current = 0;
+     score = 0;
+     document.getElementById("score").innerText = score;
+     document.getElementById("player-name").innerText =  user;
+     document.getElementById("difficulty-page").classList.add("hidden");
+     document.getElementById("game-page").classList.remove("hidden");
+  showQuestion();
+}
+function showQuestion() {
+  if(current >= words.length) { endGame(); return; }
+  const q = words[current];
+  document.getElementById("question").innerText = `Apa arti dari "${q.en}"?`;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  const allAnswers = [q.id];
+  while(allAnswers.length < 4) {
+    const random = words[Math.floor(Math.random()*words.length)].id;
+    if(!allAnswers.includes(random)) allAnswers.push(random);
+  }
+  allAnswers.sort(() => Math.random() - 0.5);
+  allAnswers.forEach(ans => {
+    const div = document.createElement("div");
+    div.className = "option"; div.innerText = ans;
+    div.addEventListener("click", ()=>checkAnswer(div, ans===q.id));
+    optionsDiv.appendChild(div);
+  });
+}
+
+function checkAnswer(element, correct) {
+  const options = document.querySelectorAll(".option");
+  options.forEach(o=>o.onclick=null);
+
+  const feedback = document.getElementById("feedback");
+  const soundCorrect = document.getElementById("correct-sound");
+  const soundWrong = document.getElementById("wrong-sound");
+
+  if(correct) {
+    element.classList.add("correct"); score++;
+    document.getElementById("score").innerText = score;
+    feedback.innerText = "✔️";
+    soundCorrect.currentTime = 0; 
+    soundCorrect.play().catch(()=>{}); // perbaikan autoplay
+  } else {
+    element.classList.add("wrong");
+    feedback.innerText = "❌";
+    soundWrong.currentTime = 0; 
+    soundWrong.play().catch(()=>{});
+  }
+
+  feedback.classList.add("show");
+  setTimeout(()=>{ feedback.classList.remove("show"); current++; showQuestion(); }, 800);
+}
+
+function endGame() {
+  document.getElementById("game-page").classList.add("hidden");
+  document.getElementById("end-page").classList.remove("hidden");
+  document.getElementById("final-score").innerText = `${user}, skor kamu: ${score} dari ${words.length}!`;
+}
+
+function restart() {
+  document.getElementById("end-page").classList.add("hidden");
+  document.getElementById("login-page").classList.remove("hidden");
+  document.getElementById("background-text").classList.remove("hidden");
+  document.getElementById("username").value="";
+  document.getElementById("player-name").innerText="";
+}
+</script>
+</body>
+</html>
